@@ -1,15 +1,16 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
+import { CodeEditor } from "@/components/ui/code-editor";
 import * as Leaderboard from "@/components/ui/leaderboard-row";
 import { ToggleLabel, ToggleRoot, ToggleWrapper } from "@/components/ui/toggle";
-import { useState } from "react";
+import { useLanguageDetection } from "@/hooks/use-language-detection";
+import { useLocalStorage } from "@/hooks/use-local-storage";
 
 export default function Home() {
-  const [code, setCode] = useState("");
-
-  const variants = ["primary", "secondary", "ghost", "danger"] as const;
-  const sizes = ["sm", "md", "lg"] as const;
+  const [code, setCode] = useLocalStorage("devroast-draft", "");
+  const { language, setLanguage, supportedLanguages } =
+    useLanguageDetection(code);
 
   return (
     <main className="flex flex-col items-center pt-20 pb-20 w-full font-mono gap-12">
@@ -30,33 +31,14 @@ export default function Home() {
 
       {/* Code Input Area */}
       <section className="w-full max-w-[780px] flex flex-col gap-6">
-        {/* Editor Box */}
-        <div className="flex flex-col w-full h-[360px] border border-border-primary bg-bg-input rounded-none overflow-hidden shadow-[0_4px_0_rgba(0,0,0,0.25)]">
-          {/* Editor Header */}
-          <div className="flex items-center gap-3 h-10 px-4 border-b border-border-primary bg-bg-surface shrink-0">
-            <div className="flex items-center gap-2">
-              <div className="w-2.5 h-2.5 rounded-full bg-accent-red" />
-              <div className="w-2.5 h-2.5 rounded-full bg-accent-amber" />
-              <div className="w-2.5 h-2.5 rounded-full bg-accent-green" />
-            </div>
-          </div>
-
-          {/* Editor Body */}
-          <div className="flex flex-1 overflow-hidden">
-            {/* Line Numbers (Fake for static view) */}
-            <div className="w-12 border-r border-border-primary bg-bg-surface flex flex-col items-end py-4 px-3 text-text-tertiary text-[13px] select-none shrink-0">
-              <span>1</span>
-            </div>
-            {/* Textarea */}
-            <textarea
-              className="flex-1 bg-transparent text-text-primary p-4 text-[13px] outline-none resize-none placeholder:text-text-tertiary"
-              placeholder="function validate() { ... }"
-              spellCheck="false"
-              value={code}
-              onChange={(e) => setCode(e.target.value)}
-            />
-          </div>
-        </div>
+        <CodeEditor
+          code={code}
+          onChange={setCode}
+          language={language}
+          onLanguageChange={setLanguage}
+          supportedLanguages={supportedLanguages}
+          placeholder="function validate() { ... }"
+        />
 
         {/* Actions Bar */}
         <div className="flex items-center justify-between w-full">
