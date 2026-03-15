@@ -42,7 +42,9 @@ async function seed() {
       .insert(roasts)
       .values({
         snippetId: snippet.id,
-        score: faker.number.float({ min: 0, max: 10, fractionDigits: 1 }).toString() as any,
+        score: faker.number
+          .float({ min: 0, max: 10, fractionDigits: 1 })
+          .toString() as any,
         verdict: faker.helpers.arrayElement([
           "This code is an insult to electricity.",
           "I've seen better logic in a fortune cookie.",

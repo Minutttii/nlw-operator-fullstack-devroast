@@ -1,6 +1,7 @@
-import { Navbar } from "@/components/navbar";
 import type { Metadata } from "next";
 import { JetBrains_Mono } from "next/font/google";
+import { Navbar } from "@/components/navbar";
+import { TRPCProvider } from "@/trpc/client";
 import "./globals.css";
 
 const jetbrainsMono = JetBrains_Mono({
@@ -20,12 +21,13 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={jetbrainsMono.variable} suppressHydrationWarning>
-      <body
-        className="font-sans antialiased flex flex-col min-h-screen"
-        suppressHydrationWarning
-      >
-        <Navbar />
-        <div className="flex-1 w-full max-w-[960px] mx-auto">{children}</div>
+      <body className="font-sans antialiased flex flex-col min-h-screen" suppressHydrationWarning>
+        <TRPCProvider>
+          <Navbar />
+          <div className="flex-1 w-full max-w-[960px] mx-auto px-10">
+            {children}
+          </div>
+        </TRPCProvider>
       </body>
     </html>
   );

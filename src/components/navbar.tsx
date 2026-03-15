@@ -26,11 +26,11 @@ export function Navbar({ className }: { className?: string }) {
           components
         </Link>
         <Link
-          href="#"
+          href="/leaderboard"
           className="text-text-secondary hover:text-text-primary font-mono text-[13px] transition-colors"
         >
           leaderboard
-        </Link>
+        </Link>{" "}
       </div>
     </nav>
   );

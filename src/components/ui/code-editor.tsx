@@ -2,8 +2,8 @@
 
 import { cn } from "@/lib/utils";
 import { ChevronDown } from "lucide-react";
-import * as React from "react";
-import { useEffect, useState, useRef } from "react";
+import type * as React from "react";
+import { useEffect, useRef, useState } from "react";
 import { codeToHtml } from "shiki";
 
 interface CodeEditorProps
@@ -13,6 +13,7 @@ interface CodeEditorProps
   language: string;
   onLanguageChange?: (lang: string) => void;
   supportedLanguages?: string[];
+  maxCharacters?: number;
 }
 
 export function CodeEditor({
@@ -21,14 +22,16 @@ export function CodeEditor({
   language,
   onLanguageChange,
   supportedLanguages = ["javascript", "typescript"],
+  maxCharacters = 5000,
   className,
   ...props
 }: CodeEditorProps) {
   const [html, setHtml] = useState<string>("");
   const shikiRef = useRef<HTMLDivElement>(null);
+  const lineNumberRef = useRef<HTMLDivElement>(null);
 
-  // Sort languages alphabetically for better UX
   const sortedLanguages = [...supportedLanguages].sort();
+  const isOverLimit = code.length > maxCharacters;
 
   useEffect(() => {
     let isMounted = true;
@@ -53,9 +56,15 @@ export function CodeEditor({
   }, [code, language]);
 
   const handleScroll = (e: React.UIEvent<HTMLTextAreaElement>) => {
+    const { scrollTop, scrollLeft } = e.currentTarget;
+
     if (shikiRef.current) {
-      shikiRef.current.scrollTop = e.currentTarget.scrollTop;
-      shikiRef.current.scrollLeft = e.currentTarget.scrollLeft;
+      shikiRef.current.scrollTop = scrollTop;
+      shikiRef.current.scrollLeft = scrollLeft;
+    }
+
+    if (lineNumberRef.current) {
+      lineNumberRef.current.scrollTop = scrollTop;
     }
   };
 
@@ -64,8 +73,8 @@ export function CodeEditor({
   return (
     <div
       className={cn(
-        "flex flex-col w-full h-[360px] border border-border-primary bg-bg-input rounded-none overflow-hidden shadow-[0_4px_0_rgba(0,0,0,0.25)]",
-        className
+        "flex flex-col w-full h-[360px] border border-border-primary bg-bg-input rounded-none overflow-hidden shadow-[0_4px_0_rgba(0,0,0,0.25)] relative",
+        className,
       )}
     >
       {/* Editor Header */}
@@ -101,46 +110,58 @@ export function CodeEditor({
       {/* Editor Body */}
       <div className="flex flex-1 overflow-hidden relative">
         {/* Line Numbers */}
-        <div className="w-12 border-r border-border-primary bg-bg-surface flex flex-col items-end py-4 px-3 text-text-tertiary text-[13px] select-none shrink-0 font-mono overflow-hidden">
-          <div
-            className="flex flex-col transform"
-            style={{
-              transform: `translateY(-${shikiRef.current?.scrollTop || 0}px)`,
-            }}
-          >
-            {lines.map((_, i) => (
-              // biome-ignore lint/suspicious/noArrayIndexKey: indices represent physical lines
-              <span key={i} className="leading-[1.5]">
-                {i + 1}
-              </span>
-            ))}
-          </div>
+        <div
+          ref={lineNumberRef}
+          className="w-12 border-r border-border-primary bg-bg-surface flex flex-col items-end py-4 px-3 text-text-tertiary text-[13px] select-none shrink-0 font-mono overflow-hidden"
+        >
+          {lines.map((_, i) => (
+            // biome-ignore lint/suspicious/noArrayIndexKey: physical lines
+            <span key={i} className="leading-[1.5]">
+              {i + 1}
+            </span>
+          ))}
         </div>
 
         {/* Code Area */}
         <div className="relative flex-1 overflow-hidden">
+          {/* Layer 1: Shiki View - Hidden scrollbar but identical gutter */}
           <div
             ref={shikiRef}
-            className="absolute inset-0 p-4 overflow-hidden text-[13px] font-mono pointer-events-none"
+            className="absolute inset-0 p-4 overflow-y-scroll text-[13px] font-mono pointer-events-none [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
             aria-hidden="true"
           >
             <div
-              // biome-ignore lint/security/noDangerouslySetInnerHtml: Shiki generates safe DOM
+              // biome-ignore lint/security/noDangerouslySetInnerHtml: Shiki output is safe
               dangerouslySetInnerHTML={{ __html: html }}
-              className="[&>pre]:!bg-transparent [&>pre]:!m-0 [&>pre]:!p-0 [&>pre]:leading-[1.5]"
+              className="[&>pre]:!bg-transparent [&>pre]:!m-0 [&>pre]:!p-0 [&>pre]:leading-[1.5] [&>pre]:whitespace-pre"
             />
           </div>
 
+          {/* Layer 2: Interactive Textarea - Visible scrollbar */}
           <textarea
             value={code}
             onChange={(e) => onChange(e.target.value)}
             onScroll={handleScroll}
-            className="absolute inset-0 w-full h-full p-4 bg-transparent text-transparent caret-accent-green outline-none resize-none font-mono text-[13px] leading-[1.5] z-10 whitespace-pre"
+            className="absolute inset-0 w-full h-full p-4 bg-transparent text-transparent caret-accent-green outline-none resize-none font-mono text-[13px] leading-[1.5] z-10 whitespace-pre overflow-y-scroll"
             spellCheck="false"
             maxLength={5000}
             {...props}
           />
         </div>
+      </div>
+
+      {/* Character Limit Indicator */}
+      <div className="absolute bottom-4 right-4 z-20 pointer-events-none">
+        <span
+          className={cn(
+            "font-mono text-[10px] px-2 py-1 bg-bg-surface/80 backdrop-blur-sm border border-border-primary tabular-nums",
+            isOverLimit
+              ? "text-accent-red border-accent-red/50"
+              : "text-text-tertiary",
+          )}
+        >
+          {code.length} / {maxCharacters}
+        </span>
       </div>
     </div>
   );

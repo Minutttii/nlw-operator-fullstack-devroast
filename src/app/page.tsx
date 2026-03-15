@@ -1,16 +1,25 @@
 "use client";
 
+import { useState } from "react";
+import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { CodeEditor } from "@/components/ui/code-editor";
 import * as Leaderboard from "@/components/ui/leaderboard-row";
 import { ToggleLabel, ToggleRoot, ToggleWrapper } from "@/components/ui/toggle";
 import { useLanguageDetection } from "@/hooks/use-language-detection";
 import { useLocalStorage } from "@/hooks/use-local-storage";
+import { trpc } from "@/trpc/client";
+import { MetricsDisplay } from "./metrics-display";
 
 export default function Home() {
   const [code, setCode] = useLocalStorage("devroast-draft", "");
-  const { language, setLanguage, supportedLanguages } =
-    useLanguageDetection(code);
+  const { language, setLanguage, supportedLanguages } = useLanguageDetection(code);
+
+  const { data: stats } = trpc.metrics.getPublicStats.useQuery();
+
+  const MAX_CHARACTERS = 5000;
+  const isCodeEmpty = !code.trim();
+  const isOverLimit = code.length > MAX_CHARACTERS;
 
   return (
     <main className="flex flex-col items-center pt-20 pb-20 w-full font-mono gap-12">
@@ -31,12 +40,13 @@ export default function Home() {
 
       {/* Code Input Area */}
       <section className="w-full max-w-[780px] flex flex-col gap-6">
-        <CodeEditor
+        <CodeEditor 
           code={code}
           onChange={setCode}
           language={language}
           onLanguageChange={setLanguage}
           supportedLanguages={supportedLanguages}
+          maxCharacters={MAX_CHARACTERS}
           placeholder="function validate() { ... }"
         />
 
@@ -51,18 +61,17 @@ export default function Home() {
               {"// maximum sarcasm enabled"}
             </span>
           </div>
-          <Button variant="primary" size="md" disabled={!code.trim()}>
+          <Button variant="primary" size="md" disabled={isCodeEmpty || isOverLimit}>
             roast_my_code
           </Button>
         </div>
       </section>
 
-      {/* Stats Hint */}
-      <div className="flex items-center gap-2 text-text-tertiary text-[12px] mt-2 mb-8">
-        <span>2,847 codes roasted</span>
-        <span className="font-bold">·</span>
-        <span>avg score: 4.2/10</span>
-      </div>
+      {/* Stats Display - Starts at 0, then increments with NumberFlow */}
+      <MetricsDisplay 
+        total={stats?.totalRoasted ?? 0} 
+        avg={stats?.avgScore ?? "0"} 
+      />
 
       {/* Leaderboard Preview */}
       <section className="w-full flex flex-col gap-6 mt-8">
@@ -129,9 +138,9 @@ export default function Home() {
 
         <div className="text-center w-full mt-2 text-text-tertiary text-[12px]">
           showing top 3 of 2,847 ·{" "}
-          <span className="cursor-pointer hover:text-text-primary transition-colors">
+          <Link href="/leaderboard" className="cursor-pointer hover:text-text-primary transition-colors">
             view full leaderboard {">>"}
-          </span>
+          </Link>
         </div>
       </section>
     </main>
