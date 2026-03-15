@@ -1,36 +1,48 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# 🚀 DevRoast
 
-## Getting Started
+> **"Paste your code. Get roasted."** — O lugar onde a sinceridade brutal encontra o seu código.
 
-First, run the development server:
+O **DevRoast** é uma aplicação web focada em análise de código com um toque de humor ácido. O objetivo é simples: você cola o seu código e recebe uma avaliação sincera (e possivelmente dolorosa) sobre a qualidade, padrões e "shame" do seu código.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+Este projeto foi construído durante o evento **NLW (Next Level Week) da Rocketseat**, explorando as tecnologias mais modernas do ecossistema Fullstack.
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## 🛠️ O que o DevRoast faz?
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+- **Brutal Code Review:** Envie seus trechos de código e veja uma análise sem filtros.
+- **Roast Mode:** Ative o modo de sarcasmo máximo para uma experiência verdadeiramente inesquecível.
+- **Global Leaderboard:** Veja quem são os recordistas mundiais de "código vergonhoso" na nossa tabela de classificação.
+- **Visual Tech-Brutalist:** Uma interface inspirada em terminais e sistemas industriais, focada em performance e estilo.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## ✨ Tecnologias
 
-## Learn More
+O DevRoast utiliza o que há de mais recente no desenvolvimento web:
 
-To learn more about Next.js, take a look at the following resources:
+- **Next.js 16** com App Router e Turbopack.
+- **Tailwind CSS v4** para uma estilização nativa e ultra veloz.
+- **Shiki** para realce de sintaxe (syntax highlighting) de alto nível no servidor.
+- **Base UI** para componentes acessíveis e resilientes.
+- **TypeScript** garantindo segurança e escalabilidade.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## 🚀 Como rodar o projeto
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Siga os passos abaixo para configurar o ambiente de desenvolvimento:
 
-## Deploy on Vercel
+1. **Instale as dependências:**
+   Este projeto utiliza o [pnpm](https://pnpm.io/) como gerenciador de pacotes.
+   ```bash
+   pnpm install
+   ```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+2. **Inicie o servidor de desenvolvimento:**
+   ```bash
+   pnpm dev
+   ```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+3. **Acesse a aplicação:**
+   Abra [http://localhost:3000](http://localhost:3000) no seu navegador para ver o resultado.
+
+4. **Vitrine de Componentes:**
+   Você pode visualizar todos os componentes de UI em [http://localhost:3000/components](http://localhost:3000/components).
+
+---
+
